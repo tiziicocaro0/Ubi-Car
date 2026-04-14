@@ -1,6 +1,6 @@
 package com.uade.tpo.demo.entity;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,25 +15,27 @@ import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+@Entity
 @Data
 @NoArgsConstructor
 @Table(name = "reservations")
-@Entity
 public class Reservation {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    //fecha y hora de inicio de la reserva
     @Column(nullable = false)
-    private LocalDate startDate;
+    private LocalDateTime startDateTime;
 
     @Column(nullable = false)
-    private LocalDate endDate;
+    private LocalDateTime endDateTime;
 
     @Column(nullable = false)
     private Double total;
 
+    //estado de la reserva (PENDING,CONFIRMED,CANCELLED)
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ReservationStatus status;

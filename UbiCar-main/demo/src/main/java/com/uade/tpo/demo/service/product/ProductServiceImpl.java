@@ -1,5 +1,6 @@
 package com.uade.tpo.demo.service.product;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,13 +17,13 @@ public class ProductServiceImpl implements ProductService {
     private ProductRepository productRepository;
 
   
-    public List<Product> getAvailableProducts() {
-        return productRepository.findAll(); 
+    public List<Product> getAvailableProducts(LocalDate date) {
+        return productRepository.findAvailableProducts(date); 
     }
 
 
-    public String getAllProducts(String param) {
-        return "getAllProducts";
+    public List<Product> getActiveProducts() {
+        return productRepository.findByActiveTrue();
     }
 
    
@@ -45,4 +46,3 @@ public class ProductServiceImpl implements ProductService {
         return entity;
     }
 }
-

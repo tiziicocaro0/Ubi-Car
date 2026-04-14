@@ -7,6 +7,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -15,6 +16,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -25,7 +27,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-public class User implements UserDetails {
+public class User implements UserDetails    {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -34,45 +36,51 @@ public class User implements UserDetails {
     @Column(nullable = false, unique = true)
     private String email;
 
-     @Column(nullable = false)
+    @Column(nullable = false)
     private String password;
 
-     @Column(nullable = false)
+    @Column(nullable = false)
     private String firstName;
-    
-     @Column(nullable = false)
+
+    @Column(nullable = false)
     private String lastName;
 
-    @OneToMany(mappedBy = "user")
-    private List<Order> orders;
-
     @Enumerated(EnumType.STRING)
-     @Column(nullable = false)
+    @Column(nullable = false)
     private Role role;
 
-     private boolean active;
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Cart cart;
 
-     //Cocheras creadas por el vendedor
-     @OneToMany(mappedBy = "seller")
+    private boolean active = true;
+
+    //productos del vendedor
+    @OneToMany(mappedBy = "seller", cascade = CascadeType.ALL)
     private List<Product> products;
 
-    //Reservas hecha por el comprador
-    @OneToMany(mappedBy = "user")
+    //reservas del comprador
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
     private List<Reservation> reservations;
 
-    @Override
+
+   @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority(role.name()));
+    return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
 
     @Override
     public String getUsername() {
-        return email;
+        return this.email;
     }
+    @Override
+    public String getPassword() {
+        return this.password;
+    }
+
 
     @Override
     public boolean isAccountNonExpired() {
-        return true;
+    return true;
     }
 
     @Override
@@ -87,6 +95,7 @@ public class User implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return active;
     }
+
 }

@@ -1,5 +1,6 @@
 package com.uade.tpo.demo.service.cart;
 
+import java.util.ArrayList;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +18,12 @@ import com.uade.tpo.demo.repository.ProductRepository;
 import com.uade.tpo.demo.repository.UserRepository;
 import org.springframework.security.core.Authentication;
 
+import com.uade.tpo.demo.exceptions.cart.CartNotFoundException;
+import com.uade.tpo.demo.exceptions.cart.EmptyCartException;
+import com.uade.tpo.demo.exceptions.cart.ProductInCartException;
+import com.uade.tpo.demo.exceptions.cart.ProductNotFoundException;
+import com.uade.tpo.demo.exceptions.cart.ProductNotInCartException;
+import com.uade.tpo.demo.exceptions.cart.UserNotFoundException;
 
 
 @Service
@@ -40,16 +47,17 @@ public class CartServiceImpl implements CartService {
         String email = auth.getName();
 
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(UserNotFoundException::new);
     }
 
     // obtener carrito actual
     @Override
     public Cart getCart() {
+
         User user = getUserFromToken();
 
         return cartRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new RuntimeException("Carrito no encontrado"));
+                .orElseThrow(CartNotFoundException::new);
     }
 
     // agregar producto al carrito
@@ -59,58 +67,53 @@ public class CartServiceImpl implements CartService {
         User user = getUserFromToken();
 
         Cart cart = cartRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new RuntimeException("Carrito no encontrado"));
+                .orElseThrow(CartNotFoundException::new);
 
         Product product = productRepository.findById(request.getProductId())
-                .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+                .orElseThrow(ProductNotFoundException::new);
 
-
-
-        // buscar si ya existe
+        // buscar si ya existe el mismo producto con la misma fecha
         Optional<CartItem> existingItem = cart.getItems().stream()
-                .filter(item -> item.getProduct().getId().equals(request.getProductId()) && item.getDate().equals(request.getDate()))
+                .filter(item -> item.getProduct().getId().equals(request.getProductId())
+                        && item.getDate().equals(request.getDate()))
                 .findFirst();
 
-        // validar si el producto se agrego a carrito y si coincide con la fecha --> si pasa eso no se puede agregar al carrito
-        // falta validacion de disponibilidad de fechas con la clase de fechas bloqueadas
-
-        // existe mismo producto con misma fecha, actualizar fecha
         if (existingItem.isPresent()) {
-            throw new RuntimeException("Producto ya esta agregado"); 
-        
-            
-        // existe producto pero con fecha diferente, agregar nuevo item
-        } else {
-            // nuevo item
-            CartItem item = new CartItem();
-            item.setCart(cart);
-            item.setProduct(product);
-            item.setDate(request.getDate());
-
-            cart.getItems().add(item);
+            throw new ProductInCartException();
         }
+
+        // crear nuevo item
+        CartItem item = new CartItem();
+        item.setCart(cart);
+        item.setProduct(product);
+        item.setDate(request.getDate());
+
+        if (cart.getItems() == null) {
+            cart.setItems(new ArrayList<>());
+        }
+
+        cart.getItems().add(item);
 
         return cartRepository.save(cart);
     }
 
-    // modificar cantidad de un producto en el carrito
+    // modificar fecha de un producto en el carrito
     @Override
     public Cart modifyCart(CartItemRequest request) {
 
         User user = getUserFromToken();
 
         Cart cart = cartRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new RuntimeException("Carrito no encontrado"));
+                .orElseThrow(CartNotFoundException::new);
 
         for (CartItem item : cart.getItems()) {
             if (item.getProduct().getId().equals(request.getProductId())) {
                 item.setDate(request.getDate());
                 return cartRepository.save(cart);
-                
             }
         }
 
-        throw new RuntimeException("Producto no encontrado en el carrito");
+        throw new ProductNotInCartException();
     }
 
     // confirmar compra y vaciar carrito
@@ -120,10 +123,14 @@ public class CartServiceImpl implements CartService {
         User user = getUserFromToken();
 
         Cart cart = cartRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new RuntimeException("Carrito no encontrado"));
+                .orElseThrow(CartNotFoundException::new);
+
+        if (cart.getItems() == null || cart.getItems().isEmpty()) {
+            throw new EmptyCartException();
+        }
 
         cart.getItems().clear();
-        return cartRepository.save(cart);
 
+        return cartRepository.save(cart);
     }
 }

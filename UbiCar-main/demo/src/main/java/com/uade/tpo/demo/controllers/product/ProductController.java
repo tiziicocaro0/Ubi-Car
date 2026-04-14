@@ -8,6 +8,7 @@ import com.uade.tpo.demo.service.product.ProductService;
 
 import io.micrometer.core.ipc.http.HttpSender.Response;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,21 +33,21 @@ public class ProductController {
     private ProductService productService;
 
 
-    //Listar productos
 
-    @GetMapping // Obtener productos disponibles en esa fecha
-    public ResponseEntity<List<Product>> getAvailableProducts() {
-        return ResponseEntity.ok(productService.getAvailableProducts());
+
+    @GetMapping //productos disponibles en esa fecha
+    public ResponseEntity<List<Product>> getAvailableProducts(@RequestParam LocalDate date) { //agregar excepcion por si no pone parametro
+        return ResponseEntity.ok(productService.getAvailableProducts(date));
     }
     
 
-    @GetMapping("/all") //Obtener todos los productos
-    public String getAllProducts(@RequestParam String param) {
-        return new String();
+    @GetMapping("/active") //todos los productos
+    public ResponseEntity<List<Product>> getActiveProducts() {
+        return ResponseEntity.ok(productService.getActiveProducts());
     }
     
 
-    @GetMapping("/{id}") //Ver detalles de un producto por id
+    @GetMapping("/{id}") //detalles de un producto por id
     public ResponseEntity<Product> getProductById(@PathVariable Long id) {
 
         Optional<Product> product = productService.getProductById(id);
@@ -57,20 +58,20 @@ public class ProductController {
     }
     
 
-    @PostMapping //Crear un nuevo producto
+    @PostMapping //crear un nuevo producto
     public ResponseEntity<Product> createProduct(@RequestBody Product product) {
         
         return ResponseEntity.ok(productService.createProduct(product));
     }
     
-    @PutMapping("/{id}") //Actualizar un producto por id
+    @PutMapping("/{id}") //actualizar un producto por id
     public String updateProduct(@PathVariable String id, @RequestBody String entity) {
         //TODO: process PUT request
         
         return entity;
     }
 
-    @PatchMapping("/{id}/active") //Actualizar estado de un producto por id
+    @PatchMapping("/{id}/active") //actualizar estado de un producto por id
     public String updateProductState(@PathVariable String id, @RequestBody String entity) {
         return entity;
     }

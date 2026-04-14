@@ -31,7 +31,7 @@ public class CartController {
         return ResponseEntity.ok(cartService.addProduct(request));
     }
 
-    // Modificar un producto en el carrito
+    // Modificar fecha en el carrito
     @PutMapping
     public ResponseEntity<Cart> modifyCart(@RequestBody CartItemRequest request) {
         return ResponseEntity.ok(cartService.modifyCart(request));

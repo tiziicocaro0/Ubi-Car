@@ -1,5 +1,7 @@
 package com.uade.tpo.demo.service.product;
 
+
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,9 +18,9 @@ import com.uade.tpo.demo.entity.Product;
 public interface ProductService {
 
  //   
-    public List<Product> getAvailableProducts();
+    public List<Product> getAvailableProducts(LocalDate date);
     
-    public String getAllProducts(String param);
+    public List<Product> getActiveProducts();
     
 //
     public Optional<Product> getProductById( Long id);

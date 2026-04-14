@@ -2,8 +2,6 @@ package com.uade.tpo.demo.entity;
 
 import java.util.List;
 
-import com.uade.tpo.demo.controllers.productImage.ProductImageController;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -15,12 +13,14 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
 @Entity
 @NoArgsConstructor
+@Table(name = "product")
 public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,25 +29,25 @@ public class Product {
     @Column(nullable = false)
     private String title;
 
-    @Column(nullable = false, length = 1000)
+    @Column(nullable = true, length = 1000)
     private String description;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private Double price;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String address;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private boolean active;
 
      private Double discountPercentage;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private boolean discountActive;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = true)
     private VehicleType vehicleType;
 
     @ManyToOne //FK

@@ -2,9 +2,8 @@ package com.uade.tpo.demo.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -31,10 +30,15 @@ public class AuthenticationService {
         private CartRepository cartRepository;
 
         @Autowired
-        private UserRepository cuserRepository;
+        private UserRepository userRepository;
 
 
         public AuthenticationResponse register(RegisterRequest request) {
+
+                System.out.println("EMAIL: " + request.getEmail());
+                System.out.println("FIRSTNAME: " + request.getFirstname());
+                System.out.println("LASTNAME: " + request.getLastname());
+                
                 var user = User.builder()
                                 .firstName(request.getFirstname())
                                 .lastName(request.getLastname())
@@ -48,7 +52,7 @@ public class AuthenticationService {
                  Cart cart = new Cart();
                 cart.setUser(user);
                 cartRepository.save(cart);
-                
+
                 var jwtToken = jwtService.generateToken(user);
                 return AuthenticationResponse.builder()
                                 .accessToken(jwtToken)
@@ -68,4 +72,14 @@ public class AuthenticationService {
                                 .accessToken(jwtToken)
                                 .build();
         }
+        public User getCurrentUser() {
+
+                String email = SecurityContextHolder
+                        .getContext()
+                        .getAuthentication()
+                        .getName();
+
+                return repository.findByEmail(email)
+                        .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                }
 }
